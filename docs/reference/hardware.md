@@ -18,6 +18,8 @@ Controls exposed: exposure (µs), gain, offset, 8/16-bit output. Colour cameras 
 !!! warning "Frames over 8 MiB need Linux's USB memory limit raised"
     Linux lets a program hold 16 MB of USB transfers at once (`/sys/module/usbcore/parameters/usbfs_memory_mb`), and the SDK keeps two frames in flight. A Uranus-C Pro (IMX585, 3856 × 2180) delivered every frame up to 8.1 MB and **none at all from 8.4 MB**, whatever the USB bandwidth setting: the SDK reset the camera in a loop and RustFlare reconnected it every 10 s. With the limit at 200 MB it streamed at full frame, on USB 2: 4.4 fps at 8 bits, 2.3 at 16. RustFlare's udev rule raises the limit to 200 MB when a Player One or ToupTek camera is plugged in (ZWO's libasi rule does the same, but only for a ZWO device). By hand, until the next boot: `echo 200 | sudo tee /sys/module/usbcore/parameters/usbfs_memory_mb`. See the [device trial](../project/2026-12-10-device-trial.md).
 
+If a USB 3 camera drops and comes back in a loop behind a hub, such as a power box's, while it runs plugged straight into the computer, the hub or the cable path is at fault, not RustFlare: keep the camera on USB 2 there, or plug it straight in (seen with a Uranus-C Pro, where `journalctl -k` showed the whole hub disconnecting).
+
 The cooler of a Player One camera reads and sets the same way as a ZWO one: tried on a Uranus-C Pro (17 °C to 0 °C in 2 min 40 s with no overshoot, then -10 °C at 17 % power). It was then switched off through the gradual warm-up of the time, which [ADR 0040](../adr/0040-switch-the-cooler-off-at-once.md) has since removed.
 
 ## ZWO ASI cameras
